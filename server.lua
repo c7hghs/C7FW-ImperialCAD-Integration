@@ -475,26 +475,30 @@ AddEventHandler("c7fw:CharacterRemoved", function(src, payload)
     yellow(("CharacterRemoved detected for char_id=%s (src=%s)"):format(charId, tostring(src)))
     yellow(("Deleting from ImperialCAD using citizenid=%s discord=%s"):format(charId, discordId))
 
-    exports["ImperialCAD"]:DeleteCharacter({
-        users_discordID = tostring(discordId),
-        citizenid = tostring(charId)
-    }, function(success, res)
-        if success then
-            green(("ImperialCAD DeleteCharacter success for citizenid=%s"):format(charId))
-            TriggerImperialRemoved(src, charId, ssn, decoded)
-        else
-            red(("ImperialCAD DeleteCharacter failed for citizenid=%s"):format(charId))
-            if res then
-                if type(res) == "table" then
-                    print(PREFIX .. "Response:\n" .. json.encode(res, { indent = true }))
-                else
-                    print(PREFIX .. "Response: " .. tostring(res))
+    OxExec("SELECT imperial_ssn FROM c7_fw_imperialcad WHERE char_id = ? LIMIT 1", { charId }, function(rows)
+        local ssn = rows and rows[1] and rows[1].imperial_ssn or nil
+
+        exports["ImperialCAD"]:DeleteCharacter({
+            users_discordID = tostring(discordId),
+            citizenid = tostring(charId)
+        }, function(success, res)
+            if success then
+                green(("ImperialCAD DeleteCharacter success for citizenid=%s"):format(charId))
+                TriggerImperialRemoved(src, charId, ssn, NormalizeImperialResult(res))
+            else
+                red(("ImperialCAD DeleteCharacter failed for citizenid=%s"):format(charId))
+                if res then
+                    if type(res) == "table" then
+                        print(PREFIX .. "Response:\n" .. json.encode(res, { indent = true }))
+                    else
+                        print(PREFIX .. "Response: " .. tostring(res))
+                    end
                 end
             end
-        end
 
-        OxExec("DELETE FROM c7_fw_imperialcad WHERE char_id = ?", { charId }, function()
-            green(("DB link removed for char_id=%s"):format(charId))
+            OxExec("DELETE FROM c7_fw_imperialcad WHERE char_id = ?", { charId }, function()
+                green(("DB link removed for char_id=%s"):format(charId))
+            end)
         end)
     end)
 end)
