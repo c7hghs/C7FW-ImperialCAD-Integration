@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="docs/banner.webp" alt="C7FW + ImperialCAD. Beta release" width="100%">
+</p>
+
+<p align="center">
   <a href="https://docs.c7scripts.co.uk/paid/c7fw/dependencies/c7fw-+-imperialcad-installation">Documentation</a> ·
   <a href="../../releases/latest">Download</a> ·
   <a href="https://discord.gg/P2xavUdWcn">Discord</a> ·
